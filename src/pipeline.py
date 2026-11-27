@@ -5,6 +5,7 @@ from database import (
     insert_events,
     count_events,
 )
+from detection import detect_repeated_access_denial
 
 
 def run_pipeline():
@@ -35,6 +36,10 @@ def run_pipeline():
           f"{len(valid_events) - inserted}")
 
     print(f"[DATABASE] Total stored events: {count_events()}")
+
+    alerts_created = detect_repeated_access_denial()
+
+    print(f"[DETECTION] New alerts generated: {alerts_created}")
 
     print("=" * 45)
     print("Pipeline completed successfully.")
