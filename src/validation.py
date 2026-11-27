@@ -41,12 +41,32 @@ def validate_event(event):
     if event_type not in ("CARD_SCAN", "LOGIN"):
         return None, "Unsupported event type"
 
+    employee_id = event["employee_id"].strip()
+    account_id = event.get("account_id")
+
+    if event_type == "LOGIN":
+        if not isinstance(account_id, str) or not account_id.strip():
+            return None, "Missing digital account ID"
+
+        account_id = account_id.strip()
+
+        if employee_id.upper().startswith("UNRESOLVED:"):
+            if employee_id != f"UNRESOLVED:{account_id}":
+                return None, "Invalid unresolved identity"
+
+    else:
+        account_id = None
+
+        if employee_id.upper().startswith("UNRESOLVED:"):
+            return None, "Invalid physical identity"
+
     restricted = event["restricted_area"].strip().lower()
 
     if restricted not in ("true", "false"):
         return None, "Invalid restricted_area value"
 
     normalized_event = {
+        "account_id": account_id,
         "event_id": event["event_id"].strip(),
         "timestamp": timestamp.isoformat(sep=" "),
         "employee_id": event["employee_id"].strip(),

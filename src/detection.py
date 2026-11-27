@@ -109,6 +109,9 @@ def detect_event_burst(
                     event["employee_id"],
                     event["facility_id"],
                     event["access_point"],
+                    event["account_id"]
+                    if event_type == "LOGIN"
+                    else None,
                 )
 
                 event_time = datetime.fromisoformat(
@@ -193,6 +196,7 @@ def detect_hybrid_correlation():
                 AND p.facility_id = d.facility_id
             WHERE p.rule_id = 'PHY-001'
               AND d.rule_id = 'DIG-001'
+              AND p.employee_id NOT LIKE 'UNRESOLVED:%'
         """).fetchall()
 
         with connection:

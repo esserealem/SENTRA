@@ -72,11 +72,13 @@ class TestValidation(unittest.TestCase):
 
     def test_digital_event(self):
         self.event["event_type"] = "LOGIN"
+        self.event["account_id"] = "acct-001"
 
         normalized, error = validate_event(self.event)
 
         self.assertIsNone(error)
         self.assertEqual(normalized["event_type"], "LOGIN")
+        self.assertEqual(normalized["account_id"], "acct-001")
 
     def test_unsupported_event_type(self):
         self.event["event_type"] = "UNKNOWN"
@@ -85,6 +87,27 @@ class TestValidation(unittest.TestCase):
 
         self.assertIsNone(normalized)
         self.assertEqual(error, "Unsupported event type")
+
+    def test_missing_digital_account(self):
+        self.event["event_type"] = "LOGIN"
+
+        normalized, error = validate_event(self.event)
+
+        self.assertIsNone(normalized)
+        self.assertEqual(error, "Missing digital account ID")
+
+    def test_unresolved_identity(self):
+        self.event["event_type"] = "LOGIN"
+        self.event["account_id"] = "acct-999"
+        self.event["employee_id"] = "UNRESOLVED:acct-999"
+
+        normalized, error = validate_event(self.event)
+
+        self.assertIsNone(error)
+        self.assertEqual(
+            normalized["employee_id"],
+            "UNRESOLVED:acct-999"
+        )
 
 
 if __name__ == "__main__":

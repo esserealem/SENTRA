@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS security_events (
     restricted_area INTEGER NOT NULL
         CHECK (restricted_area IN (0, 1)),
 
+    account_id TEXT,
+
     ingested_at TEXT NOT NULL
         DEFAULT CURRENT_TIMESTAMP
 );
@@ -52,4 +54,11 @@ CREATE TABLE IF NOT EXISTS alert_events (
 
     FOREIGN KEY (event_id)
         REFERENCES security_events(event_id)
+);
+
+CREATE TABLE IF NOT EXISTS digital_accounts (
+    account_id TEXT PRIMARY KEY NOT NULL,
+    employee_id TEXT NOT NULL,
+    registered_at TEXT NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
 );

@@ -1,6 +1,11 @@
 import csv
 from pathlib import Path
 
+from database import (
+    initialize_database,
+    sync_identity_registry,
+)
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -13,21 +18,14 @@ DIGITAL_DATA_PATH = (
 )
 
 
-ACCOUNT_MAPPING = {
-    "acct-001": "EMP-001",
-    "acct-003": "EMP-003",
-    "acct-004": "EMP-004",
-    "acct-007": "EMP-007",
-}
-
-
 def load_security_events(file_path):
-    with open(file_path, "r", encoding="utf-8-sig", newline="") as file:
-        reader = csv.DictReader(file)
-        return list(reader)
+    with open(
+        file_path, "r", encoding="utf-8-sig", newline=""
+    ) as file:
+        return list(csv.DictReader(file))
 
 
-def load_digital_events(file_path):
+def load_digital_events(file_path, account_mapping):
     raw_events = load_security_events(file_path)
     normalized_events = []
 
@@ -40,10 +38,16 @@ def load_digital_events(file_path):
         account = (event.get("account_id") or "").strip()
         outcome = (event.get("outcome") or "").strip().upper()
 
+        employee = account_mapping.get(account)
+
+        if not employee and account:
+            employee = f"UNRESOLVED:{account}"
+
         normalized = {
             "event_id": event.get("event_id"),
             "timestamp": event.get("timestamp"),
-            "employee_id": ACCOUNT_MAPPING.get(account, ""),
+            "employee_id": employee or "",
+            "account_id": account,
             "facility_id": event.get("facility_id"),
             "access_point": event.get("system"),
             "event_type": "LOGIN",
@@ -60,8 +64,16 @@ def load_digital_events(file_path):
 
 
 if __name__ == "__main__":
-    physical = load_security_events(RAW_DATA_PATH)
-    digital = load_digital_events(DIGITAL_DATA_PATH)
+    initialize_database()
 
+    mapping = sync_identity_registry()
+
+    physical = load_security_events(RAW_DATA_PATH)
+
+    digital = load_digital_events(
+        DIGITAL_DATA_PATH, mapping
+    )
+
+    print(f"Registered accounts: {len(mapping)}")
     print(f"Physical events: {len(physical)}")
     print(f"Digital events: {len(digital)}")

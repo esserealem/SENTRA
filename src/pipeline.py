@@ -9,6 +9,7 @@ from validation import validate_events
 
 from database import (
     initialize_database,
+    sync_identity_registry,
     insert_events,
     count_events,
 )
@@ -25,12 +26,19 @@ def run_pipeline():
     print("SENTRA - Security Analytics Pipeline")
     print("=" * 45)
 
+    initialize_database()
+
+    account_mapping = sync_identity_registry()
+
+    print(f"[IDENTITY] Registered accounts: {len(account_mapping)}")
+
     physical_events = load_security_events(
         RAW_DATA_PATH
     )
 
     digital_events = load_digital_events(
-        DIGITAL_DATA_PATH
+        DIGITAL_DATA_PATH,
+        account_mapping
     )
 
     raw_events = physical_events + digital_events
