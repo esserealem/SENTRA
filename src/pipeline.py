@@ -1,11 +1,23 @@
-from ingestion import load_security_events, RAW_DATA_PATH
+from ingestion import (
+    load_security_events,
+    load_digital_events,
+    RAW_DATA_PATH,
+    DIGITAL_DATA_PATH,
+)
+
 from validation import validate_events
+
 from database import (
     initialize_database,
     insert_events,
     count_events,
 )
-from detection import detect_repeated_access_denial
+
+from detection import (
+    detect_repeated_access_denial,
+    detect_brute_force,
+    detect_hybrid_correlation,
+)
 
 
 def run_pipeline():
@@ -13,9 +25,19 @@ def run_pipeline():
     print("SENTRA - Security Analytics Pipeline")
     print("=" * 45)
 
-    raw_events = load_security_events(RAW_DATA_PATH)
+    physical_events = load_security_events(
+        RAW_DATA_PATH
+    )
 
-    print(f"[EXTRACT] Records loaded: {len(raw_events)}")
+    digital_events = load_digital_events(
+        DIGITAL_DATA_PATH
+    )
+
+    raw_events = physical_events + digital_events
+
+    print(f"[EXTRACT] Physical events: {len(physical_events)}")
+    print(f"[EXTRACT] Digital events: {len(digital_events)}")
+    print(f"[EXTRACT] Total events: {len(raw_events)}")
 
     valid_events, rejected_events = validate_events(
         raw_events
@@ -37,9 +59,19 @@ def run_pipeline():
 
     print(f"[DATABASE] Total stored events: {count_events()}")
 
-    alerts_created = detect_repeated_access_denial()
+    physical_alerts = detect_repeated_access_denial()
+    digital_alerts = detect_brute_force()
+    hybrid_alerts = detect_hybrid_correlation()
 
-    print(f"[DETECTION] New alerts generated: {alerts_created}")
+    print(f"[PHY-001] New physical alerts: {physical_alerts}")
+    print(f"[DIG-001] New digital alerts: {digital_alerts}")
+    print(f"[HYB-001] New hybrid alerts: {hybrid_alerts}")
+
+    total_alerts = (
+        physical_alerts + digital_alerts + hybrid_alerts
+    )
+
+    print(f"[DETECTION] Total new alerts: {total_alerts}")
 
     print("=" * 45)
     print("Pipeline completed successfully.")

@@ -38,7 +38,7 @@ def validate_event(event):
 
     event_type = event["event_type"].strip().upper()
 
-    if event_type != "CARD_SCAN":
+    if event_type not in ("CARD_SCAN", "LOGIN"):
         return None, "Unsupported event type"
 
     restricted = event["restricted_area"].strip().lower()
