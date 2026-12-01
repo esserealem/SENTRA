@@ -85,13 +85,14 @@ def detect_event_burst(
     event_type,
     threshold,
     minutes,
-    activity
+    activity,
+    db_path=None
 ):
     alerts_created = 0
     event_windows = defaultdict(deque)
     time_window = timedelta(minutes=minutes)
 
-    with closing(sqlite3.connect(DB_PATH)) as connection:
+    with closing(sqlite3.connect(db_path if db_path is not None else DB_PATH)) as connection:
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
 
@@ -153,30 +154,32 @@ def detect_event_burst(
     return alerts_created
 
 
-def detect_repeated_access_denial():
+def detect_repeated_access_denial(db_path=None):
     return detect_event_burst(
         rule_id="PHY-001",
         event_type="CARD_SCAN",
         threshold=5,
         minutes=10,
-        activity="denied access attempts"
+        activity="denied access attempts",
+        db_path=db_path
     )
 
 
-def detect_brute_force():
+def detect_brute_force(db_path=None):
     return detect_event_burst(
         rule_id="DIG-001",
         event_type="LOGIN",
         threshold=10,
         minutes=5,
-        activity="failed login attempts"
+        activity="failed login attempts",
+        db_path=db_path
     )
 
 
-def detect_hybrid_correlation():
+def detect_hybrid_correlation(db_path=None):
     alerts_created = 0
 
-    with closing(sqlite3.connect(DB_PATH)) as connection:
+    with closing(sqlite3.connect(db_path if db_path is not None else DB_PATH)) as connection:
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
 

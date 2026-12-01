@@ -15,10 +15,12 @@ REGISTRY_PATH = (
 )
 
 
-def initialize_database():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+def initialize_database(db_path=None):
+    db_path = Path(db_path) if db_path is not None else DB_PATH
 
-    with closing(sqlite3.connect(DB_PATH)) as connection:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with closing(sqlite3.connect(db_path if db_path is not None else DB_PATH)) as connection:
         with connection:
             schema = SCHEMA_PATH.read_text(encoding="utf-8")
             connection.executescript(schema)
@@ -42,7 +44,7 @@ def initialize_database():
             """)
 
 
-def sync_identity_registry(file_path=REGISTRY_PATH):
+def sync_identity_registry(file_path=REGISTRY_PATH, db_path=None):
     mappings = {}
 
     with open(
@@ -72,7 +74,7 @@ def sync_identity_registry(file_path=REGISTRY_PATH):
 
             mappings[account] = employee
 
-    with closing(sqlite3.connect(DB_PATH)) as connection:
+    with closing(sqlite3.connect(db_path if db_path is not None else DB_PATH)) as connection:
         with connection:
             for account, employee in mappings.items():
                 connection.execute("""
@@ -100,7 +102,7 @@ def sync_identity_registry(file_path=REGISTRY_PATH):
         """).fetchall())
 
 
-def insert_events(events):
+def insert_events(events, db_path=None):
     query = """
         INSERT INTO security_events (
             event_id,
@@ -119,7 +121,7 @@ def insert_events(events):
 
     inserted = 0
 
-    with closing(sqlite3.connect(DB_PATH)) as connection:
+    with closing(sqlite3.connect(db_path if db_path is not None else DB_PATH)) as connection:
         with connection:
             for event in events:
                 values = (
@@ -177,8 +179,8 @@ def insert_events(events):
     return inserted
 
 
-def count_events():
-    with closing(sqlite3.connect(DB_PATH)) as connection:
+def count_events(db_path=None):
+    with closing(sqlite3.connect(db_path if db_path is not None else DB_PATH)) as connection:
         result = connection.execute(
             "SELECT COUNT(*) FROM security_events"
         ).fetchone()
