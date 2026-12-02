@@ -1,3 +1,17 @@
+# SENTRA
+**Security Event & Threat Risk Analytics**
+
+[![CI](https://github.com/esserealem/SENTRA/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/esserealem/SENTRA/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB)
+![Database](https://img.shields.io/badge/Database-SQLite-003B57)
+![Reporting](https://img.shields.io/badge/Reporting-Power%20BI-F2C811)
+![Tests](https://img.shields.io/badge/Tests-37%20passed-brightgreen)
+
+An automated hybrid security analytics pipeline for physical security monitoring, digital authentication analysis, incident investigation, and external threat intelligence.
+
+---
+
+
 ## Power BI Dashboards
 
 ### 1. Security Overview
