@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SENTRA generated database and reporting files
+data/processed/*
+!data/processed/.gitkeep
