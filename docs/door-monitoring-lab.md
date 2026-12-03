@@ -2,6 +2,8 @@
 
 The Python simulator replays 8 labeled door sessions as 16 timestamped state transitions. A local MQTT subscriber validates and stores the transitions in SQLite, and the evaluator reconstructs completed door sessions from those rows. All observations are synthetic. Hardware validation is pending.
 
+![SENTRA door lab evidence from two verified local MQTT replays](screenshots/door-lab-evidence.png)
+
 ## Door telemetry contract
 
 | Field | Meaning |
@@ -16,7 +18,14 @@ Publish UTF-8 JSON to `sentra/lab/v1/door-state` with QoS 1 and retain disabled.
 
 ## Run locally
 
-From the repository root with Python 3.12, preview the simulated telemetry and run the tests:
+Clone the feature branch and open it with Python 3.12:
+
+```sh
+git clone --branch feature/door-monitoring-lab https://github.com/esserealem/SENTRA.git
+cd SENTRA
+```
+
+Preview the simulated telemetry and run the tests:
 
 ```sh
 python run_door_lab.py simulate
@@ -44,6 +53,12 @@ python run_door_lab.py evaluate
 ```
 
 The default database is `data/processed/door_lab.db`. To replay against an empty database, pass `--db data/processed/another_lab.db` before both the `ingest` and `evaluate` subcommands. Pass `--port` before the `ingest` and `publish` subcommands to use another loopback port. The demo uses local software and requires no paid services.
+
+## Apply the lab to a different site policy
+
+Use the simulator to test a scenario such as a delivery that keeps a staff door open or authorized maintenance after closing. Set the opening time, duration, and expected alert in [evaluation.csv](../data/door_lab/evaluation.csv). Keep training examples in [training.csv](../data/door_lab/training.csv) and adjust the schedule and hold-open threshold in [`policy_alert`](../src/door_detection.py) for your site. Replay into a fresh database, then compare which expected alerts each detector missed and which routine visits it flagged.
+
+For a hardware pilot, a door contact and MQTT publisher can use the same event contract. A live held-open alert would require a timer that runs while the door is still open. Validate sensor readings on site and use an authenticated broker before connecting real devices.
 
 ## Expected behavior and measured results
 
