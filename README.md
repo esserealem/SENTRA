@@ -19,6 +19,8 @@ SENTRA consolidates these information sources into a structured security analyti
 
 This project was developed as an independent cybersecurity portfolio project demonstrating security engineering, data analytics, automation, and security operations digitalization.
 
+The v1.1 feature branch adds a [simulated door monitoring lab](docs/door-monitoring-lab.md) with local MQTT, SQLite deduplication, and a held-out detector comparison.
+
 ## Key Features
 
 - Automated Extract, Transform, and Load (ETL) pipeline.

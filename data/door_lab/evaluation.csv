@@ -1,0 +1,9 @@
+scenario,opened_at,duration_seconds,expected_alert
+normal-opening,2026-11-23T10:10:00+07:00,14,0
+after-hours-opening,2026-11-23T21:30:00+07:00,16,1
+door-held-open,2026-11-24T10:45:00+07:00,125,1
+authorized-overnight-maintenance,2026-11-24T22:00:00+07:00,20,0
+unattended-door-before-rule-threshold,2026-11-25T11:15:00+07:00,54,1
+authorized-daytime-delivery,2026-11-25T14:15:00+07:00,47,0
+unauthorized-opening-at-closing,2026-11-26T18:00:00+07:00,18,1
+normal-late-afternoon,2026-11-26T17:30:00+07:00,28,0
