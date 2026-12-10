@@ -1,0 +1,46 @@
+name: Feature Request
+description: Suggest an improvement or new feature for SENTRA.
+title: "[FEATURE] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement.
+        Explain the problem and how your proposed feature could help.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What problem would this feature solve?
+      placeholder: Describe the current limitation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature or improvement you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Describe any alternative solutions you considered.
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected Impact
+      description: How would this improve SENTRA?
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Include screenshots, examples, or relevant references.
